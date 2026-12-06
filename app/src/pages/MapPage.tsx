@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import * as maplibregl from 'maplibre-gl'
 import area from '@turf/area'
+import bbox from '@turf/bbox'
+import centroid from '@turf/centroid'
+import length from '@turf/length'
 import { ensureMaplibreWorker } from '../lib/maplibreWorker'
 
 ensureMaplibreWorker()
@@ -15,6 +18,15 @@ export function MapPage() {
   const [drawing, setDrawing] = useState(false)
   const [points, setPoints] = useState<[number, number][]>([])
   const [selectedAreaHa, setSelectedAreaHa] = useState<number | null>(null)
+  const [selectedData, setSelectedData] = useState<{
+    perimeterKm: number
+    lon: number
+    lat: number
+    west: number
+    south: number
+    east: number
+    north: number
+  } | null>(null)
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -120,6 +132,7 @@ export function MapPage() {
   const startDrawing = () => {
     setPoints([])
     setSelectedAreaHa(null)
+    setSelectedData(null)
     setDrawing(true)
   }
 
@@ -131,13 +144,25 @@ export function MapPage() {
       properties: {},
       geometry: { type: 'Polygon', coordinates: [ring] },
     }
+    const bounds = bbox(polygon)
+    const center = centroid(polygon)
     setSelectedAreaHa(area(polygon) / 10_000)
+    setSelectedData({
+      perimeterKm: length(polygon, { units: 'kilometers' }),
+      lon: center.geometry.coordinates[0],
+      lat: center.geometry.coordinates[1],
+      west: bounds[0],
+      south: bounds[1],
+      east: bounds[2],
+      north: bounds[3],
+    })
     setDrawing(false)
   }
 
   const cancelDrawing = () => {
     setPoints([])
     setSelectedAreaHa(null)
+    setSelectedData(null)
     setDrawing(false)
   }
 
@@ -217,9 +242,20 @@ export function MapPage() {
         )}
         {selectedAreaHa !== null && (
           <div style={{ border: '1px solid #5d776f', borderRadius: 10, padding: 10, marginBottom: 10, background: 'rgba(142, 219, 189, 0.08)' }}>
-            <strong>Selected area</strong>
-            <div style={{ marginTop: 4, fontSize: 20 }}>{selectedAreaHa.toFixed(2)} ha</div>
-            <small style={{ color: '#91a49f' }}>Geometry area estimate; final metrics require the supplied pack.</small>
+            <strong>Selected territory</strong>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
+              <div><small style={{ color: '#91a49f' }}>Area</small><div style={{ fontSize: 18 }}>{selectedAreaHa.toFixed(2)} ha</div></div>
+              <div><small style={{ color: '#91a49f' }}>Perimeter</small><div style={{ fontSize: 18 }}>{selectedData?.perimeterKm.toFixed(2)} km</div></div>
+            </div>
+            {selectedData && (
+              <div style={{ marginTop: 8, color: '#cbd8d5', fontSize: 12, lineHeight: 1.55 }}>
+                <strong>Center:</strong> {selectedData.lat.toFixed(5)}, {selectedData.lon.toFixed(5)}<br />
+                <strong>Bounds:</strong> W {selectedData.west.toFixed(5)}, S {selectedData.south.toFixed(5)}, E {selectedData.east.toFixed(5)}, N {selectedData.north.toFixed(5)}
+              </div>
+            )}
+            <small style={{ display: 'block', marginTop: 8, color: '#91a49f' }}>
+              Flood, cropland and road totals require the supplied local pack.
+            </small>
           </div>
         )}
 
