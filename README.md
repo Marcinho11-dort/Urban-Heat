@@ -1,86 +1,90 @@
-# AgroPulse Uzbekistan
+# Urban-Heat
 
-A rangeland digital twin for Uzbekistan: 24 pasture zones with seasonal condition readings,
-a rotational-grazing planner, side-by-side pasture comparison, 3D terrain and 360° field
-panoramas, satellite/soil telemetry and a speaking field assistant.
+An interactive environmental data application for exploring Uzbekistan's pasture conditions,
+seasonal readings, rotational grazing, satellite measurements, 3D terrain and field views.
 
-> **Live frontend:** <https://stich101.github.io/hacakton/> — the static build is public, but the
-> data comes from the FastAPI backend, which must be deployed separately (see [`DEPLOY.md`](DEPLOY.md)).
-> Without a connected API the app shows *"Seasonal readings are unavailable."*
-
-> **Data status:** `uz-pasture-v2.0`, flagged `demo`. Readings are modelled preview values, not
-> official measurements. The app states this in-product on *Data & Sources*.
+Repository: <https://github.com/Marcinho11-dort/Urban-Heat>
 
 ## Features
 
-| Route | What it does |
+- National pasture atlas with seasonal condition data
+- NDVI, biomass, water and soil indicators
+- Rotational-grazing and livestock planning
+- Side-by-side pasture comparison
+- Interactive 3D terrain and 360-degree field panoramas
+- Photo-based pasture analysis and a conversational field assistant
+- English, Russian, Uzbek and Karakalpak interfaces
+
+## Technology
+
+| Area | Technology |
 | --- | --- |
-| `/` | Overview: national pasture atlas, seasonal readings, herd and climate tiles |
-| `/conditions` | Per-pasture condition detail (NDVI, biomass, water, soil) with provenance |
-| `/planner` | Rotational grazing plan, livestock and head-count simulation, economics |
-| `/compare` | Two pastures side by side for the selected month |
-| `/lab` | 3D terrain lab over the DEM |
-| `/field` | 360° field panoramas per zone |
-| `/vision` | Photo-based pasture diagnosis (Gemini vision, optional) |
-| `/hub` | Climate and herd analytics, innovation endpoints |
-| `/sources` | Dataset version, coverage and source disclosures |
+| Frontend | React 19, TypeScript, Vite, MapLibre GL, Three.js |
+| Backend | Python, FastAPI, pytest |
+| AI and voice | Gemini, speech-to-text and text-to-speech adapters |
+| Data | Local datasets plus optional satellite and environmental integrations |
 
-## Stack
+## Project structure
 
-| Part | Technology |
-| --- | --- |
-| Frontend | React 19 + TypeScript, Vite, MapLibre GL, react-three-fiber / Three.js, `motion` |
-| Backend | FastAPI (Python 3.13), pytest, SSE streaming for the assistant |
-| AI / voice | Gemini (chat, vision, STT), Edge Neural TTS (default), optional ElevenLabs/Fish adapters |
-| Data | OpenStreetMap / satellite tiles, local pasture dataset, optional NASA FIRMS, Copernicus, Pl@ntNet |
-
-## Layout
-
-```
-app/        Vite + React frontend (atlas, conditions, planner, 3D lab, field 360, vision)
-server/     FastAPI backend (dataset, simulations, assistant, TTS/STT, integrations)
-agents/     agent assignments used to build the project
-brief/      product brief
-research/   source and resource notes
-qa/         acceptance criteria + verification evidence
-handoff/    status, feature matrix and continuity notes
+```text
+app/       React and Vite frontend
+server/    FastAPI backend and data services
+brief/     Product and feature documentation
+handoff/   Project status and continuity notes
+qa/        Acceptance criteria and verification material
+research/  Data sources and research notes
 ```
 
 ## Run locally
 
-Backend:
+### Backend
 
-```bash
+```powershell
 cd server
 python -m venv .venv
-.venv/Scripts/activate        # Windows;  source .venv/bin/activate on macOS/Linux
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp ../.env.example .env       # every key is optional; without GEMINI_API_KEY the assistant is a test double
-uvicorn app.main:app --reload --port 8000
+copy ..\.env.example .env
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Frontend (proxies `/api` to `:8000`):
+Every API key is optional. Without a Gemini API key, the assistant runs in test-double mode.
 
-```bash
+### Frontend
+
+```powershell
 cd app
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev
 ```
+
+Open `http://localhost:5173`. The Vite development server proxies API requests to port `8000`.
 
 ## Checks
 
-```bash
-cd server && .venv/Scripts/python -m pytest -q      # backend suite
-cd app && npm run lint && npm run build             # lint + typecheck + production build
-cd app && node scripts/e2e.mjs                      # end-to-end regression suite
+```powershell
+cd server
+.venv\Scripts\python -m pytest -q
+
+cd ..\app
+npm run lint
+npm run build
 ```
 
 ## Deployment
 
-Frontend and backend are deployed separately — see [`DEPLOY.md`](DEPLOY.md).
+The frontend and backend are deployed independently:
+
+- Frontend: GitHub Pages through `.github/workflows/deploy-pages.yml`
+- Backend: Docker-compatible host, for example Render, using `render.yaml`
+
+See [`DEPLOY.md`](DEPLOY.md) for deployment instructions.
+
+## Data status
+
+The included pasture readings are demo and preview values unless a live data provider is
+configured. They must not be presented as official measurements.
 
 ## License
 
-No license file yet — add one before distributing. Third-party attributions (OpenStreetMap,
-satellite imagery providers, panorama and 3D assets) are recorded on the in-app *Data & Sources*
-page and in `handoff/STATUS.md`.
+No license has been specified. Add a license before public redistribution.
